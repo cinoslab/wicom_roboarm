@@ -1,0 +1,44 @@
+<launch>
+  <!-- Servo controller -->
+  <node pkg="wicom_roboarm"
+        type="wicom_roboarm_unified_node.py"
+        name="wicom_roboarm_unified"
+        output="screen">
+    <param name="i2c_bus" value="1" />
+    <param name="i2c_address" value="0x40" />
+    <param name="use_mux" value="true" />
+    <param name="mux_address" value="0x70" />
+    <param name="mux_channel" value="2" />
+    <rosparam file="$(find wicom_roboarm)/config/servos.yaml" command="load"/>
+
+    <!-- Keep the same remaps as your existing launch -->
+    <remap from="joint_states" to="/pca9685_servo/joint_states"/>
+    <remap from="set_angle"   to="/pca9685_servo/set_angle"/>
+    <remap from="enable"      to="/pca9685_servo/enable"/>
+    <remap from="disable"     to="/pca9685_servo/disable"/>
+    <remap from="home"        to="/pca9685_servo/home"/>
+    <remap from="command"     to="/pca9685_servo/command"/>
+  </node>
+
+  <!-- Drawing IK node: auto draw square -->
+  <node pkg="wicom_roboarm"
+        type="wicom_roboarm_drawing_ik_node.py"
+        name="wicom_roboarm_drawing_ik"
+        output="screen">
+    <param name="auto_draw" value="true" />
+    <param name="auto_loop" value="true" />
+    <param name="auto_point_interval" value="0.2" />
+    <param name="auto_square_side_uv" value="0.25" />
+    <param name="auto_points_per_side" value="20" />
+
+    <!-- same as Unity defaults -->
+    <param name="L1_cm" value="6.0" />
+    <param name="L2_cm" value="5.5" />
+    <param name="L3_cm" value="5.5" />
+    <param name="z_offset_cm" value="2.0" />
+    <param name="send_interval_sec" value="0.5" />
+
+    <param name="servo_command_topic" value="/pca9685_servo/command" />
+    <param name="vl53_long_topic" value="/vl53/long_range" />
+  </node>
+</launch>
